@@ -2,7 +2,7 @@
 // Eigene Dateien: erst Netz, dann Cache (Updates kommen sofort an).
 // Bibliotheken (vendor/): erst Cache. Supabase, Edge Functions und Kartenkacheln: nie cachen.
 // Bei jedem Update VERSION erhöhen (gleich wie in js/version.js): Nur so erkennt der Browser den neuen Worker.
-const VERSION = '0.3.2';
+const VERSION = '0.3.3';
 const CACHE = `manhunt-${VERSION}`;
 // Alle Module stehen hier, damit die App nach dem ersten Besuch auch offline startet
 // (tests/core.test.js prüft, dass keine Datei fehlt).
@@ -60,8 +60,9 @@ self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));
 });
 
+// Nur eigene alte Caches löschen: Unter derselben Adresse (github.io) liegen auch andere Apps mit ihren Offline-Daten.
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith('manhunt-') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
 self.addEventListener('fetch', (e) => {

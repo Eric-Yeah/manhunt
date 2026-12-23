@@ -107,7 +107,7 @@ Kontrolle im SQL-Editor: `select jobname, schedule, active from cron.job;`
 ### 2.7 App konfigurieren und auf GitHub Pages veröffentlichen
 
 1. Dashboard → **Project Settings → API Keys** (bzw. „API“). Kopiere die **Project URL** und den **Publishable Key** (`sb_publishable_…`; bei älteren Projekten heißt er „anon public“).
-2. Trage beides in `web/js/config.js` ein:
+2. Trage beides in `web/js/config.js` ein und dieselbe Adresse in `web/index.html` bei `connect-src` (einmal mit `https://`, einmal mit `wss://`):
    ```js
    SUPABASE_URL: 'https://abcdefgh.supabase.co',
    SUPABASE_KEY: 'sb_publishable_…',

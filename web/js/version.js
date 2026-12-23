@@ -1,10 +1,18 @@
 // Version und Release Notes. Bei jedem Update: VERSION hier, in sw.js und in package.json erhöhen
 // und oben in RELEASES einen Eintrag ergänzen (tests/core.test.js prüft, dass alles zusammenpasst).
 // Die neue Version lädt sich die App von selbst nach (Service Worker) und zeigt danach die Neuerungen.
-export const VERSION = '0.3.2';
+export const VERSION = '0.3.3';
 
 /** Neueste Version zuerst. items: kurze Sätze für Spieler, nicht für Entwickler. */
 export const RELEASES = [
+  {
+    version: '0.3.3',
+    date: '2026-12-23',
+    items: [
+      'Sicherheit: Die App darf sich nur noch mit dem Manhunt-Server verbinden.',
+      'Behoben: Ein Update von Manhunt löscht nicht mehr die Offline-Daten anderer Apps unter derselben Adresse.',
+    ],
+  },
   {
     version: '0.3.2',
     date: '2026-11-14',

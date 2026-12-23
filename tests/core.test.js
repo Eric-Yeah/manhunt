@@ -558,3 +558,25 @@ test('Version: version.js, sw.js und package.json stimmen überein, Release Note
   assert.deepEqual(releasesSince(VERSION), []);
   assert.equal(releasesSince('0.1.0').length, RELEASES.filter((r) => isNewer(r.version, '0.1.0')).length);
 });
+
+test('Sicherheit: CSP erlaubt nur den eigenen Server, der Service Worker löscht keine fremden Caches', async () => {
+  const fs = await import('node:fs');
+  const { CONFIG } = await import('../web/js/config.js');
+  const html = fs.readFileSync(new URL('../web/index.html', import.meta.url), 'utf8');
+  const connect = html.match(/connect-src ([^;"]+)/)[1].split(' ');
+  const host = new URL(CONFIG.SUPABASE_URL).host;
+  assert.ok(connect.includes(`https://${host}`) && connect.includes(`wss://${host}`), 'Server aus config.js fehlt in der CSP');
+  assert.ok(!connect.some((x) => /^(https|wss):\/\/.*\*/.test(x)), 'Kein Platzhalter für fremde Server');
+
+  // activate ausführen: Unter derselben Adresse liegen auch die Caches anderer Apps.
+  const handlers = {};
+  const names = ['manhunt-0.0.1', 'candlewick-abc', 'daily-1', 'workbox-precache-v2'];
+  const deleted = [];
+  const self = { addEventListener: (n, f) => { handlers[n] = f; }, clients: { claim: async () => {} }, location: { origin: 'https://x' } };
+  const caches = { keys: async () => names, delete: async (k) => { deleted.push(k); } };
+  new Function('self', 'caches', fs.readFileSync(new URL('../web/sw.js', import.meta.url), 'utf8'))(self, caches);
+  let done;
+  handlers.activate({ waitUntil: (p) => { done = p; } });
+  await done;
+  assert.deepEqual(deleted, ['manhunt-0.0.1']);
+});
